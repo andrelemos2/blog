@@ -9,6 +9,10 @@ interface LetterPostProps {
 export default function LetterPost({ post }: LetterPostProps) {
   const date = formatDate(post.publishedAt ?? post.createdAt);
   const html = renderMarkdown(post.content);
+  
+  // Calculate reading time
+  const words = post.content.trim().split(/\s+/).length;
+  const readingTime = Math.ceil(words / 200);
 
   return (
     <article className="letter letter--lined" aria-label={`Post: ${post.title}`}>
@@ -18,6 +22,9 @@ export default function LetterPost({ post }: LetterPostProps) {
         <time className="letter__date" dateTime={String(post.publishedAt)}>
           {date}
         </time>
+        <p className="letter__reading-time" style={{ color: "var(--ink-light)", fontSize: "var(--font-size-sm)", marginTop: "var(--space-xs)" }}>
+          {readingTime} min de leitura
+        </p>
         <h1 className="letter__title scroll-reveal">{post.title}</h1>
         <p className="letter__salutation">Querido leitor,</p>
       </header>
