@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Temporary scripts
+*.mjs
+*.cjs
+temp.html
+.firebase-public/
