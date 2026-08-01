@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "@/styles/letter.css";
 import { AuthProvider } from "@/lib/auth";
-import GoogleSignIn from "@/components/GoogleSignIn";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -45,7 +44,7 @@ export default function RootLayout({
                 ✉ André Lemos
               </Link>
               <div className="nav__actions">
-                <GoogleSignIn />
+                {/* O botão de login foi removido do layout público para maior privacidade */}
               </div>
             </div>
           </nav>
