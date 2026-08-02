@@ -15,13 +15,6 @@ import {
 } from "firebase/auth";
 import { auth } from "./firebase";
 
-// ─── Admin UIDs ───────────────────────────────────────────────────────────────
-// After first login, paste your Firebase UID here for admin access.
-// Find it in Firebase Console → Authentication → Users
-const ADMIN_UIDS: string[] = [
-  process.env.NEXT_PUBLIC_ADMIN_UID ?? "",
-];
-
 interface AuthContextType {
   user: User | null;
   isAdmin: boolean;
@@ -59,8 +52,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOut(auth);
   };
 
-  const isAdmin =
-    !!user && (ADMIN_UIDS.includes(user.uid) || ADMIN_UIDS[0] === "");
+  // isAdmin é verdadeiro somente se o UID está definido E corresponde ao usuário atual.
+  // Se NEXT_PUBLIC_ADMIN_UID estiver vazio, ninguém é admin — isto é intencional.
+  const adminUid = process.env.NEXT_PUBLIC_ADMIN_UID ?? "";
+  const isAdmin = !!user && adminUid !== "" && adminUid === user.uid;
 
   return (
     <AuthContext.Provider value={{ user, isAdmin, loading, signInWithGoogle, logout }}>

@@ -48,27 +48,57 @@ export function formatDateISO(
   return date.toISOString().slice(0, 10);
 }
 
-// Simple markdown to HTML (no external deps)
+// ─── Sanitised Markdown renderer ──────────────────────────────────────────────
+// Uses DOMPurify allowlist to strip arbitrary HTML, event handlers and
+// dangerous link protocols. Only known-safe tags/attributes survive.
+import DOMPurify from "isomorphic-dompurify";
+
+const SAFE_TAGS = [
+  "h1","h2","h3","h4","p","br","strong","em","code","pre",
+  "blockquote","ul","ol","li","a","hr","img",
+];
+const SAFE_ATTRS = ["href","src","alt","title","class","id"];
+
+/** Transforms plain markdown to sanitised HTML. */
 export function renderMarkdown(md: string): string {
-  return md
+  // --- basic markdown transforms (no raw HTML pass-through) ---
+  const rawHtml = md
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    // headings
     .replace(/^### (.+)$/gm, "<h3>$1</h3>")
-    .replace(/^## (.+)$/gm, "<h2>$1</h2>")
-    .replace(/^# (.+)$/gm, "<h1>$1</h1>")
+    .replace(/^## (.+)$/gm,  "<h2>$1</h2>")
+    .replace(/^# (.+)$/gm,   "<h1>$1</h1>")
+    // inline
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*(.+?)\*/g, "<em>$1</em>")
-    .replace(/`(.+?)`/g, "<code>$1</code>")
-    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>')
-    .replace(/^---$/gm, "<hr />")
-    .replace(/^> (.+)$/gm, "<blockquote>$1</blockquote>")
-    .replace(/\n\n/g, "</p><p>")
-    .replace(/^(?!<[h|p|b|u|o|l|h|c])/gm, "")
+    .replace(/\*(.+?)\*/g,     "<em>$1</em>")
+    .replace(/`(.+?)`/g,       "<code>$1</code>")
+    // links — only allow https/http/mailto
+    .replace(/\[(.+?)\]\((.+?)\)/g, (_, text, href) => {
+      const safe = /^(https?:|mailto:)/i.test(href.trim()) ? href.trim() : "#";
+      return `<a href="${safe}" rel="noopener noreferrer">${text}</a>`;
+    })
+    .replace(/^---$/gm,       "<hr />")
+    .replace(/^> (.+)$/gm,    "<blockquote>$1</blockquote>")
+    // paragraphs
     .split("\n\n")
     .map((para) => {
-      if (para.match(/^<(h[1-3]|hr|blockquote)/)) return para;
+      if (/^<(h[1-4]|hr|blockquote|ul|ol|pre)/.test(para.trim())) return para;
       return `<p>${para}</p>`;
     })
     .join("\n");
+
+  // --- DOMPurify allowlist strip ---
+  return DOMPurify.sanitize(rawHtml, {
+    ALLOWED_TAGS: SAFE_TAGS,
+    ALLOWED_ATTR: SAFE_ATTRS,
+    ALLOW_DATA_ATTR: false,
+    FORBID_TAGS: ["script","style","iframe","object","embed","form","input","textarea"],
+    FORBID_ATTR: ["onerror","onclick","onload","onmouseover","onfocus","onblur"],
+  });
 }
+
 
 /**
  * Generates a Markdown file with YAML frontmatter for a post
