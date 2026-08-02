@@ -5,13 +5,13 @@ service cloud.firestore {
 
       // ── Leitura ────────────────────────────────────────────────────────────
       // Admin pode ler tudo; anônimos somente posts publicados.
-      allow read: if request.auth != null && request.auth.uid == "ADMIN_UID_PLACEHOLDER"
+      allow read: if request.auth != null && request.auth.uid == "lVSOFHzq6aNx48idFom3C60HOoI3"
                   || resource.data.status == "published";
 
       // ── Escrita total (criar / editar / deletar) ───────────────────────────
       // Somente o admin autenticado.
       allow write: if request.auth != null
-                   && request.auth.uid == "ADMIN_UID_PLACEHOLDER";
+                   && request.auth.uid == "lVSOFHzq6aNx48idFom3C60HOoI3";
 
       // ── Curtidas (update parcial) ──────────────────────────────────────────
       // Qualquer visitante pode incrementar APENAS o campo likes em exatamente +1.
