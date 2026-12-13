@@ -1,13 +1,20 @@
 import Link from "next/link";
-import { Post } from "@/lib/posts";
-import { formatDate } from "@/lib/utils";
+import { formatDate, toISODateTime, type DateInput } from "@/lib/utils";
 
 interface PostCardProps {
-  post: Post;
+  post: {
+    id: string;
+    title: string;
+    slug: string;
+    excerpt: string;
+    publishedAt: DateInput;
+    createdAt?: DateInput;
+  };
 }
 
 export default function PostCard({ post }: PostCardProps) {
   const date = formatDate(post.publishedAt ?? post.createdAt);
+  const iso = toISODateTime(post.publishedAt ?? post.createdAt);
 
   return (
     <Link href={`/${post.slug}`} className="envelope-card scroll-reveal">
@@ -19,7 +26,7 @@ export default function PostCard({ post }: PostCardProps) {
         {post.excerpt && (
           <p className="envelope-card__excerpt">{post.excerpt}</p>
         )}
-        <time className="envelope-card__date" dateTime={String(post.publishedAt)}>
+        <time className="envelope-card__date" dateTime={iso}>
           Postado em: {date}
         </time>
       </div>

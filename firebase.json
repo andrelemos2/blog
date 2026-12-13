@@ -14,10 +14,6 @@
       {
         "source": "/blog/admin/*/*",
         "destination": "/blog/admin/_placeholder/editar/index.html"
-      },
-      {
-        "source": "/blog/**",
-        "destination": "/blog/_placeholder/index.html"
       }
     ],
     "trailingSlash": true,
