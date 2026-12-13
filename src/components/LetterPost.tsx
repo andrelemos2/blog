@@ -1,13 +1,18 @@
-import { Post } from "@/lib/posts";
-import { formatDate, renderMarkdown } from "@/lib/utils";
+import { formatDate, renderMarkdown, toISODateTime, type DateInput } from "@/lib/utils";
 import Signature from "./Signature";
 
 interface LetterPostProps {
-  post: Post;
+  post: {
+    title: string;
+    content: string;
+    publishedAt: DateInput;
+    createdAt?: DateInput;
+  };
 }
 
 export default function LetterPost({ post }: LetterPostProps) {
   const date = formatDate(post.publishedAt ?? post.createdAt);
+  const iso = toISODateTime(post.publishedAt ?? post.createdAt);
   const html = renderMarkdown(post.content);
   
   // Calculate reading time
@@ -19,7 +24,7 @@ export default function LetterPost({ post }: LetterPostProps) {
       {/* Header */}
       <header className="letter__header">
         <p className="letter__location">São Paulo, Brasil</p>
-        <time className="letter__date" dateTime={String(post.publishedAt)}>
+        <time className="letter__date" dateTime={iso}>
           {date}
         </time>
         <p className="letter__reading-time" style={{ color: "var(--ink-light)", fontSize: "var(--font-size-sm)", marginTop: "var(--space-xs)" }}>

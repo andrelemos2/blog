@@ -9,24 +9,34 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export function formatDate(
-  timestamp: { toDate: () => Date } | Date | string | null | undefined,
-  locale = "pt-BR"
-): string {
-  if (!timestamp) return "";
-  let date: Date;
-  if (typeof timestamp === "string") {
-    date = new Date(timestamp);
-  } else if (timestamp instanceof Date) {
-    date = timestamp;
-  } else {
-    date = timestamp.toDate();
-  }
+export type DateInput = { toDate: () => Date } | Date | string | null | undefined;
+
+const POST_TIME_ZONE = "America/Sao_Paulo";
+
+function toDate(timestamp: DateInput): Date | null {
+  if (!timestamp) return null;
+  const date =
+    typeof timestamp === "string"
+      ? new Date(timestamp)
+      : timestamp instanceof Date
+        ? timestamp
+        : timestamp.toDate();
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function formatDate(timestamp: DateInput, locale = "pt-BR"): string {
+  const date = toDate(timestamp);
+  if (!date) return "";
   return date.toLocaleDateString(locale, {
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: POST_TIME_ZONE,
   });
+}
+
+export function toISODateTime(timestamp: DateInput): string | undefined {
+  return toDate(timestamp)?.toISOString();
 }
 
 export function formatDateShort(
@@ -35,7 +45,7 @@ export function formatDateShort(
   if (!timestamp) return "";
   const date =
     timestamp instanceof Date ? timestamp : (timestamp as { toDate: () => Date }).toDate();
-  return date.toLocaleDateString("pt-BR");
+  return date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 }
 
 /** Returns ISO date string (YYYY-MM-DD) from Firestore timestamp, Date, or undefined */

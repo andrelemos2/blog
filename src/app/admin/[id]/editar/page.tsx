@@ -2,8 +2,8 @@
 import EditarClient from "./EditarClient";
 
 export function generateStaticParams() {
-  // Placeholder: real posts are loaded client-side via Firestore.
-  // Firebase Hosting rewrites serve index.html for all paths.
+  // The editor loads the real id in the browser.
+  // Firebase Hosting rewrites /blog/admin/*/* to this page.
   return [{ id: "_placeholder" }];
 }
 

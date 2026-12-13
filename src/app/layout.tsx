@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "@/styles/letter.css";
 import { AuthProvider } from "@/lib/auth";
+import { RSS_URL } from "@/lib/published-posts";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -12,11 +13,18 @@ export const metadata: Metadata = {
   description:
     "Cartas sobre tecnologia, ideias e o dia a dia. Por André Lemos.",
   metadataBase: new URL("https://andrelemos.io"),
+  alternates: {
+    types: {
+      "application/rss+xml": RSS_URL,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: "https://andrelemos.io/blog",
+    url: "https://andrelemos.io/blog/",
     siteName: "André Lemos",
+    title: "André Lemos · Blog",
+    description: "Cartas sobre tecnologia, ideias e o dia a dia. Por André Lemos.",
   },
 };
 

@@ -37,7 +37,11 @@ export default function AdminPage() {
     try {
       await deletePost(post.id);
       setPosts((prev) => prev.filter((p) => p.id !== post.id));
-      showToast(`"${post.title}" deletado.`);
+      showToast(
+        post.status === "published"
+          ? `"${post.title}" deletado. Faça um novo deploy para atualizar o site.`
+          : `"${post.title}" deletado.`
+      );
     } catch (err) {
       console.error(err);
       showToast("Erro ao deletar. Tente novamente.");
@@ -54,7 +58,11 @@ export default function AdminPage() {
       setPosts((prev) =>
         prev.map((p) => (p.id === post.id ? { ...p, status: newStatus } : p))
       );
-      showToast(newStatus === "published" ? `"${post.title}" publicado!` : `"${post.title}" movido para rascunho.`);
+      showToast(
+        newStatus === "published"
+          ? `"${post.title}" publicado. Faça um novo deploy para a carta aparecer no site.`
+          : `"${post.title}" movido para rascunho. Faça um novo deploy para atualizar o site.`
+      );
     } catch (err) {
       console.error(err);
       showToast("Erro ao alterar status.");
@@ -87,6 +95,7 @@ export default function AdminPage() {
               ✍ Painel de Admin
             </h1>
             <p className="text-muted text-sm">{posts.length} carta(s) no total</p>
+            <p className="text-muted text-sm">O site público atualiza no próximo deploy.</p>
           </div>
           <div className="admin-header__actions" style={{ display: "flex", gap: "var(--space-sm)" }}>
             <Link href="/" className="btn btn-ghost btn-sm">
