@@ -121,7 +121,7 @@ Cada `npm run build` lê as cartas com `status == published` na API REST públic
 
 Essa leitura não usa API key nem conta de serviço. O project id padrão é `andrelemos-blog` (ou `NEXT_PUBLIC_FIREBASE_PROJECT_ID`). As regras já permitem a consulta filtrada por `status == published`. Um listagem sem esse filtro continua negada, porque incluiria rascunhos.
 
-Curtidas, login e o painel admin continuam no cliente. Para isso, o build ainda precisa das variáveis `NEXT_PUBLIC_FIREBASE_*` e `NEXT_PUBLIC_ADMIN_UID` (arquivo `.env.local` ou secrets do CI). Sem elas o HTML das cartas sai completo, mas o botão de curtir e o admin não autenticam.
+Curtidas, login e o painel admin continuam no cliente. Para isso, o build ainda precisa das variáveis `NEXT_PUBLIC_FIREBASE_*` e `NEXT_PUBLIC_ADMIN_UID` (arquivo `.env.local` na sua máquina; no CI o workflow monta os valores, veja a seção 7b). Sem elas o HTML das cartas sai completo, mas o botão de curtir e o admin não autenticam.
 
 Publicar, editar ou apagar uma carta no admin grava no Firestore na hora. O site público, o sitemap e o RSS só mudam no próximo deploy (`./deploy.sh` ou o workflow da seção 7). O painel avisa isso.
 
@@ -137,7 +137,7 @@ Sitemap: https://andrelemos.io/blog/sitemap.xml
 
 O arquivo `.github/workflows/deploy.yml` compila e publica o blog a cada push na `main`. Ele também roda sob demanda: aba **Actions** → **Deploy Blog** → **Run workflow**. Use a execução manual depois de publicar ou editar uma carta no admin, para ela chegar ao site público sem mexer no código.
 
-Enquanto os secrets abaixo não existirem, o workflow falha no primeiro passo e nada é publicado. O `./deploy.sh` continua funcionando na sua máquina.
+O workflow precisa de um único secret, a chave de deploy (7a). Enquanto ela não existir, ele falha no primeiro passo e nada é publicado. O `./deploy.sh` continua funcionando na sua máquina.
 
 ### 7a. Chave de deploy (uma vez)
 
@@ -153,27 +153,19 @@ Informe o repositório `andrelemos2/blog`. Se a CLI gerar outros arquivos em `.g
 
 **Manual.** No Google Cloud Console, projeto `andrelemos-blog` → **IAM & Admin** → **Service Accounts** → crie uma conta com os papéis **Firebase Hosting Admin** e **API Keys Viewer** → crie uma chave JSON → cole o conteúdo do JSON no secret `FIREBASE_SERVICE_ACCOUNT_ANDRELEMOS_BLOG`. Apague o arquivo JSON da máquina depois.
 
-### 7b. Variáveis do build (uma vez)
+### 7b. Variáveis do build (sem secrets)
 
-Os mesmos valores do `.env.local`, como secrets do repositório (GitHub → **Settings** → **Secrets and variables** → **Actions**):
+O workflow monta sozinho as variáveis `NEXT_PUBLIC_*`, sem `.env.local` e sem secrets:
 
-- `NEXT_PUBLIC_FIREBASE_API_KEY`
-- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
-- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
-- `NEXT_PUBLIC_FIREBASE_APP_ID`
-- `NEXT_PUBLIC_ADMIN_UID`
+- as seis `NEXT_PUBLIC_FIREBASE_*` vêm da configuração web pública que o Firebase Hosting serve em `https://andrelemos-blog.web.app/__/firebase/init.json`. São os mesmos valores que o navegador de qualquer visitante recebe;
+- `NEXT_PUBLIC_ADMIN_UID` vem do `firestore.rules`, que é a regra que de fato libera a escrita para o admin.
 
-Com a GitHub CLI, um comando envia todas as linhas do arquivo como secrets:
-
-```bash
-gh secret set -f .env.local --repo andrelemos2/blog
-```
+Se o admin mudar, mude o UID no `firestore.rules`: o próximo deploy usa o novo valor. O `.env.local` continua necessário só para rodar o projeto na sua máquina.
 
 ### 7c. O que o workflow confere antes de publicar
 
-- os oito secrets existem;
+- a chave de deploy existe;
+- a configuração web do site respondeu com os seis valores, e o `firestore.rules` tem um único UID de admin;
 - o build terminou e gerou `404.html`, a home do blog, `sitemap.xml` e `rss.xml`;
 - o RSS tem pelo menos uma carta.
 
