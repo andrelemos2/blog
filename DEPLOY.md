@@ -123,7 +123,7 @@ Essa leitura não usa API key nem conta de serviço. O project id padrão é `an
 
 Curtidas, login e o painel admin continuam no cliente. Para isso, o build ainda precisa das variáveis `NEXT_PUBLIC_FIREBASE_*` e `NEXT_PUBLIC_ADMIN_UID` (arquivo `.env.local` ou secrets do CI). Sem elas o HTML das cartas sai completo, mas o botão de curtir e o admin não autenticam.
 
-Publicar, editar ou apagar uma carta no admin grava no Firestore na hora. O site público, o sitemap e o RSS só mudam no próximo deploy (`./deploy.sh`). O painel avisa isso.
+Publicar, editar ou apagar uma carta no admin grava no Firestore na hora. O site público, o sitemap e o RSS só mudam no próximo deploy (`./deploy.sh` ou o workflow da seção 7). O painel avisa isso.
 
 O Cloudflare Worker não precisa de alteração: ele repassa status e corpo do Firebase Hosting. O que precisa ir para produção é o hosting novo, incluindo o `firebase.json` sem o rewrite genérico `/blog/**`. Os rewrites de `/blog/admin/**` permanecem, para a edição de cartas continuar no cliente.
 
@@ -133,46 +133,51 @@ O `robots.txt` da raiz (`https://andrelemos.io/robots.txt`) pertence ao site pri
 Sitemap: https://andrelemos.io/blog/sitemap.xml
 ```
 
-## 7. CI/CD com GitHub Actions (opcional)
+## 7. Deploy automático com GitHub Actions
 
-Crie o arquivo `.github/workflows/deploy.yml` com:
+O arquivo `.github/workflows/deploy.yml` compila e publica o blog a cada push na `main`. Ele também roda sob demanda: aba **Actions** → **Deploy Blog** → **Run workflow**. Use a execução manual depois de publicar ou editar uma carta no admin, para ela chegar ao site público sem mexer no código.
 
-```yaml
-name: Deploy Blog
+Enquanto os secrets abaixo não existirem, o workflow falha no primeiro passo e nada é publicado. O `./deploy.sh` continua funcionando na sua máquina.
 
-on:
-  push:
-    branches: [main]
+### 7a. Chave de deploy (uma vez)
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm ci
-      - run: npm run build
-        # O build precisa de rede para a leitura pública do Firestore.
-        # NEXT_PUBLIC_* entra no bundle do cliente (curtidas e admin).
-        env:
-          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
-          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
-          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
-          NEXT_PUBLIC_ADMIN_UID: ${{ secrets.NEXT_PUBLIC_ADMIN_UID }}
-      - uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          channelId: live
-          projectId: andrelemos-blog
+O workflow publica com uma conta de serviço do projeto `andrelemos-blog`, guardada no secret `FIREBASE_SERVICE_ACCOUNT_ANDRELEMOS_BLOG`. Há dois caminhos:
+
+**Pela CLI.** Cria a conta de serviço e grava o secret no GitHub:
+
+```bash
+npx -y firebase-tools@latest init hosting:github
 ```
 
-Adicione todos os secrets em: GitHub repo → Settings → Secrets → Actions.
+Informe o repositório `andrelemos2/blog`. Se a CLI gerar outros arquivos em `.github/workflows/`, não faça commit deles: o `deploy.yml` já cobre o deploy.
+
+**Manual.** No Google Cloud Console, projeto `andrelemos-blog` → **IAM & Admin** → **Service Accounts** → crie uma conta com os papéis **Firebase Hosting Admin** e **API Keys Viewer** → crie uma chave JSON → cole o conteúdo do JSON no secret `FIREBASE_SERVICE_ACCOUNT_ANDRELEMOS_BLOG`. Apague o arquivo JSON da máquina depois.
+
+### 7b. Variáveis do build (uma vez)
+
+Os mesmos valores do `.env.local`, como secrets do repositório (GitHub → **Settings** → **Secrets and variables** → **Actions**):
+
+- `NEXT_PUBLIC_FIREBASE_API_KEY`
+- `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+- `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
+- `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
+- `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
+- `NEXT_PUBLIC_FIREBASE_APP_ID`
+- `NEXT_PUBLIC_ADMIN_UID`
+
+Com a GitHub CLI, um comando envia todas as linhas do arquivo como secrets:
+
+```bash
+gh secret set -f .env.local --repo andrelemos2/blog
+```
+
+### 7c. O que o workflow confere antes de publicar
+
+- os oito secrets existem;
+- o build terminou e gerou `404.html`, a home do blog, `sitemap.xml` e `rss.xml`;
+- o RSS tem pelo menos uma carta.
+
+Se alguma conferência falhar, o site no ar fica como estava.
 
 ---
 
@@ -186,5 +191,5 @@ Adicione todos os secrets em: GitHub repo → Settings → Secrets → Actions.
 | Cloudflare Worker 1101 error | Verifique se o Firebase Hosting URL está correto no `worker.js` |
 | Fonts não carregando | Confirme que `Excalifont-Regular.woff2` está em `public/fonts/` |
 | `sitemap.xml` ou `rss.xml` devolve HTML | Confirme o deploy com o `firebase.json` sem o rewrite `/blog/**` e com `.firebase-public/blog/sitemap.xml` gerado |
-| Carta nova não aparece no site | Rode `./deploy.sh` de novo. O HTML é gerado no build, a partir do Firestore |
+| Carta nova não aparece no site | Rode o workflow **Deploy Blog** na aba Actions, ou `./deploy.sh` de novo. O HTML é gerado no build, a partir do Firestore |
 | Slug inexistente responde 200 | Não recoloque o rewrite `/blog/**` para `/blog/_placeholder/index.html` |
