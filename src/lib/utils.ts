@@ -71,33 +71,103 @@ const SAFE_ATTRS = ["href","src","alt","title","class","id"];
 
 /** Transforms plain markdown to sanitised HTML. */
 export function renderMarkdown(md: string): string {
-  // --- basic markdown transforms (no raw HTML pass-through) ---
-  const rawHtml = md
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    // headings
-    .replace(/^### (.+)$/gm, "<h3>$1</h3>")
-    .replace(/^## (.+)$/gm,  "<h2>$1</h2>")
-    .replace(/^# (.+)$/gm,   "<h1>$1</h1>")
-    // inline
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*(.+?)\*/g,     "<em>$1</em>")
-    .replace(/`(.+?)`/g,       "<code>$1</code>")
-    // links — only allow https/http/mailto
-    .replace(/\[(.+?)\]\((.+?)\)/g, (_, text, href) => {
-      const safe = /^(https?:|mailto:)/i.test(href.trim()) ? href.trim() : "#";
-      return `<a href="${safe}" rel="noopener noreferrer">${text}</a>`;
-    })
-    .replace(/^---$/gm,       "<hr />")
-    .replace(/^> (.+)$/gm,    "<blockquote>$1</blockquote>")
-    // paragraphs
-    .split("\n\n")
-    .map((para) => {
-      if (/^<(h[1-4]|hr|blockquote|ul|ol|pre)/.test(para.trim())) return para;
-      return `<p>${para}</p>`;
-    })
-    .join("\n");
+  const escapeHtml = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+  // inline marks, applied to text that is already escaped
+  const inline = (s: string) =>
+    s
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      .replace(/`(.+?)`/g, "<code>$1</code>")
+      // links — only allow https/http/mailto
+      .replace(/\[(.+?)\]\((.+?)\)/g, (_, text, href) => {
+        const safe = /^(https?:|mailto:)/i.test(href.trim()) ? href.trim() : "#";
+        return `<a href="${safe}" rel="noopener noreferrer">${text}</a>`;
+      });
+
+  // fenced code blocks leave the text first, so nothing inside them is formatted
+  const codeBlocks: string[] = [];
+  const source = md
+    .replace(/\r\n/g, "\n")
+    .replace(/^```[^\n]*\n([\s\S]*?)\n```[ \t]*$/gm, (_, code: string) => {
+      codeBlocks.push(`<pre><code>${escapeHtml(code)}</code></pre>`);
+      return `\u0000${codeBlocks.length - 1}\u0000`;
+    });
+
+  const out: string[] = [];
+  let para: string[] = [];
+  let quote: string[] = [];
+  let list: { tag: "ul" | "ol"; items: string[] } | null = null;
+
+  const flushPara = () => {
+    if (para.length) out.push(`<p>${inline(escapeHtml(para.join("\n")))}</p>`);
+    para = [];
+  };
+  const flushQuote = () => {
+    if (quote.length) {
+      out.push(
+        `<blockquote>${quote.map((l) => inline(escapeHtml(l))).join("<br />")}</blockquote>`
+      );
+    }
+    quote = [];
+  };
+  const flushList = () => {
+    if (list) {
+      const items = list.items.map((i) => `<li>${inline(escapeHtml(i))}</li>`).join("");
+      out.push(`<${list.tag}>${items}</${list.tag}>`);
+    }
+    list = null;
+  };
+  const flushAll = () => {
+    flushPara();
+    flushQuote();
+    flushList();
+  };
+  const addItem = (tag: "ul" | "ol", text: string) => {
+    flushPara();
+    flushQuote();
+    if (!list || list.tag !== tag) {
+      flushList();
+      list = { tag, items: [] };
+    }
+    list.items.push(text);
+  };
+
+  for (const raw of source.split("\n")) {
+    const line = raw.trimEnd();
+    let m: RegExpExecArray | null;
+
+    if (line.trim() === "") {
+      // a blank line ends a paragraph or a quote; a list goes on if the next block is another item
+      flushPara();
+      flushQuote();
+    } else if ((m = /^\u0000(\d+)\u0000$/.exec(line))) {
+      flushAll();
+      out.push(codeBlocks[Number(m[1])]);
+    } else if ((m = /^(#{1,3}) (.+)$/.exec(line))) {
+      flushAll();
+      out.push(`<h${m[1].length}>${inline(escapeHtml(m[2]))}</h${m[1].length}>`);
+    } else if (/^---+$/.test(line)) {
+      flushAll();
+      out.push("<hr />");
+    } else if ((m = /^> ?(.*)$/.exec(line))) {
+      flushPara();
+      flushList();
+      quote.push(m[1]);
+    } else if ((m = /^[-*] (.+)$/.exec(line))) {
+      addItem("ul", m[1]);
+    } else if ((m = /^\d+[.)] (.+)$/.exec(line))) {
+      addItem("ol", m[1]);
+    } else {
+      flushQuote();
+      flushList();
+      para.push(line);
+    }
+  }
+  flushAll();
+
+  const rawHtml = out.join("\n");
 
   // --- DOMPurify allowlist strip ---
   return DOMPurify.sanitize(rawHtml, {

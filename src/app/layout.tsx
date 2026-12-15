@@ -53,6 +53,9 @@ export default function RootLayout({
               </Link>
               <div className="nav__actions">
                 {/* O botão de login foi removido do layout público para maior privacidade */}
+                <Link href="/" className="nav__link">Cartas</Link>
+                <a href="https://andrelemos.io/" className="nav__link">Sobre mim</a>
+                <a href={RSS_URL} className="nav__link">RSS</a>
               </div>
             </div>
           </nav>

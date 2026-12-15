@@ -228,6 +228,12 @@ hr {
   font-size: var(--font-size-sm);
   color: var(--ink-light);
 }
+.nav__link {
+  font-size: var(--font-size-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+.nav__link:hover { text-decoration: underline; opacity: 1; }
 
 /* ─── Page hero ───────────────────────────────────────────────────────────── */
 .page-hero {

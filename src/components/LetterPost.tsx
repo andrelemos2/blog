@@ -36,7 +36,7 @@ export default function LetterPost({ post }: LetterPostProps) {
 
       {/* Body */}
       <section
-        className="letter__body scroll-reveal"
+        className="letter__body"
         dangerouslySetInnerHTML={{ __html: html }}
       />
 
