@@ -18,7 +18,7 @@ export default function PostCard({ post }: PostCardProps) {
 
   return (
     <Link href={`/${post.slug}`} className="envelope-card scroll-reveal">
-      <div className="envelope-card__stamp">SELO</div>
+      <div className="envelope-card__stamp" aria-hidden="true">SELO</div>
       
       <div className="envelope-card__address">
         <div className="envelope-card__recipient">Para: Querido leitor,</div>
@@ -31,7 +31,7 @@ export default function PostCard({ post }: PostCardProps) {
         </time>
       </div>
 
-      <div className="envelope-card__zip">
+      <div className="envelope-card__zip" aria-hidden="true">
         <div className="envelope-card__zip-box">X</div>
         <div className="envelope-card__zip-box">X</div>
         <div className="envelope-card__zip-box">X</div>

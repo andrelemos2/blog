@@ -98,6 +98,34 @@
   color: var(--ink);
 }
 
+/* Lists, quotes and code inside a letter (the global reset removes their spacing) */
+.letter__body ul,
+.letter__body ol {
+  padding-left: 1.5em;
+  margin-bottom: 1em;
+}
+.letter__body li { margin-bottom: 0.35em; }
+.letter__body li:last-child { margin-bottom: 0; }
+.letter__body blockquote {
+  font-style: normal;
+  color: var(--ink);
+}
+.letter__body pre {
+  background: var(--paper-dark);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: var(--space-md);
+  margin: var(--space-md) 0;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+.letter__body pre code {
+  background: none;
+  border: none;
+  padding: 0;
+}
+.letter__title { text-wrap: balance; overflow-wrap: break-word; }
+
 /* ─── Signature ───────────────────────────────────────────────────────────── */
 .letter__closing {
   margin-top: var(--space-2xl);
@@ -403,4 +431,24 @@
     width: 140px;
     height: 48px;
   }
+}
+
+/* ── Phones up to 640px: the letter uses the whole width ─────────────────── */
+@media (max-width: 640px) {
+  .letter {
+    margin: var(--space-md) var(--space-sm);
+    padding: var(--space-lg) var(--space-md) var(--space-2xl);
+    border-radius: 0;
+  }
+  .letter::before { display: none; }
+  .letter__header,
+  .letter__body,
+  .letter__closing { padding-left: 0; }
+  .letter__title { font-size: var(--font-size-xl); }
+}
+
+/* Readers who ask for less motion get no fade-in */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal { animation: none; opacity: 1; transform: none; }
+  html { scroll-behavior: auto; }
 }
