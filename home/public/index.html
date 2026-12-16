@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>André Lemos | Líder técnico de engenharia</title>
+<meta name="description" content="André Lemos, líder técnico de engenharia. Entrega contínua, estabilidade e uso de inteligência artificial na engenharia de software.">
+<link rel="canonical" href="https://andrelemos.io/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Cartas, o blog de André Lemos" href="https://andrelemos.io/blog/rss.xml">
+<meta name="theme-color" content="#0a0b0d">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://andrelemos.io/">
+<meta property="og:title" content="André Lemos | Líder técnico de engenharia">
+<meta property="og:description" content="Entrega contínua, estabilidade e uso de inteligência artificial na engenharia de software.">
+<meta name="twitter:card" content="summary">
+<style>
+:root {
+  --paper: #f5f5f2;
+  --white: #ffffff;
+  --ink: #0d0e10;
+  --text: #3b3e44;
+  --muted: #6b6f76;
+  --line: #e2e2dc;
+  --night: #0a0b0d;
+  --night-card: #111317;
+  --night-line: #20232a;
+  --night-text: #a9adb5;
+  --night-muted: #7d828c;
+  --new: #ff9a5c;
+  --current: #8b9cf9;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+a:focus-visible, .skip:focus { outline: 2px solid var(--current); outline-offset: 3px; }
+[id] { scroll-margin-top: 5rem; }
+
+.wrap { width: 100%; max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: var(--white);
+}
+.skip:focus { top: 1rem; }
+
+/* Cabeçalho */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(247, 247, 243, 0.94);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 4rem;
+}
+.brand { color: var(--ink); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.site-header nav { min-width: 0; overflow-x: auto; }
+.site-header nav ul { display: flex; gap: 1.6rem; }
+.site-header nav a {
+  display: block;
+  padding: 0.5rem 0;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-header nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.3em; }
+
+/* Topo */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--night);
+  color: var(--night-text);
+  padding: 6.5rem 0 7rem;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -9rem;
+  height: 12rem;
+  border-radius: 50%;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 -1.5rem 4rem rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--night-muted);
+}
+.hero h1 {
+  max-width: 62rem;
+  margin-top: 1.4rem;
+  color: #dcdcd6;
+  font-size: clamp(2.5rem, 7.2vw, 5.4rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.hero h1 span { color: var(--night-muted); }
+.lede { max-width: 38rem; margin-top: 2.2rem; font-size: 1.08rem; line-height: 1.65; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.3rem;
+  border: 1px solid var(--night-line);
+  border-radius: 999px;
+  color: #d5d5cf;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.pill:hover { border-color: #4a4e57; }
+.pill.primary { background: #dcdcd6; border-color: #dcdcd6; color: var(--ink); }
+.pill.primary:hover { background: var(--white); }
+
+/* Figura da entrega em etapas */
+.rollout {
+  margin-top: 4.5rem;
+  padding: 1.6rem 1.6rem 1.7rem;
+  background: var(--night-card);
+  border: 1px solid var(--night-line);
+  border-radius: 1.5rem;
+}
+.rollout-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+}
+.rollout-title { color: #ecece6; font-size: 0.95rem; font-weight: 600; }
+.legend { display: flex; gap: 1.2rem; font-family: var(--mono); font-size: 0.75rem; color: var(--night-muted); }
+.legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+.legend span::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--current); }
+.legend .is-new::before { background: var(--new); }
+.rollout-bar {
+  position: relative;
+  height: 2.5rem;
+  margin-top: 1.1rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--current);
+}
+.rollout-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 12%;
+  border-radius: 999px;
+  background: var(--new);
+  animation: rollout-bar 15s ease-in-out infinite;
+}
+.rollout-steps { display: grid; margin-top: 1rem; font-size: 1rem; }
+.rollout-steps li { grid-area: 1 / 1; opacity: 0; animation: 15s linear infinite; }
+.rollout-steps li:nth-child(1) { animation-name: rollout-step-1; }
+.rollout-steps li:nth-child(2) { animation-name: rollout-step-2; }
+.rollout-steps li:nth-child(3) { animation-name: rollout-step-3; }
+@keyframes rollout-bar {
+  0%, 62% { width: 12%; }
+  70%, 96% { width: 100%; }
+  100% { width: 12%; }
+}
+@keyframes rollout-step-1 {
+  0%, 30% { opacity: 1; }
+  33%, 97% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes rollout-step-2 {
+  0%, 30% { opacity: 0; }
+  33%, 63% { opacity: 1; }
+  66%, 100% { opacity: 0; }
+}
+@keyframes rollout-step-3 {
+  0%, 63% { opacity: 0; }
+  66%, 97% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rollout-bar span { animation: none; }
+  .rollout-steps { display: block; counter-reset: step; }
+  .rollout-steps li:nth-child(n) { opacity: 1; animation: none; counter-increment: step; }
+  .rollout-steps li + li { margin-top: 0.35rem; }
+  .rollout-steps li::before { content: counter(step) ". "; color: var(--night-muted); }
+}
+
+/* Seções */
+.section { padding: 5rem 0 1rem; }
+.section:last-of-type { padding-bottom: 5.5rem; }
+.section h2, .contact h2 {
+  color: var(--ink);
+  font-size: clamp(1.8rem, 3.2vw, 2.3rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.section-note { margin-top: 0.6rem; color: var(--muted); font-size: 0.95rem; }
+.section h3 { color: var(--ink); font-size: 1.15rem; font-weight: 500; line-height: 1.35; }
+
+/* Destaques */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.2rem; }
+.card {
+  padding: 1.6rem 1.6rem 1.7rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.card h3 { font-weight: 500; }
+.card h3 .big {
+  display: block;
+  font-size: clamp(2rem, 3.4vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.card h3 .rest { display: block; margin-top: 0.9rem; }
+.card p { margin-top: 0.5rem; font-size: 0.95rem; }
+.card.wide { margin-top: 1rem; }
+
+/* Linhas: Casos, Trajetória, Projetos */
+.rows { margin-top: 2.2rem; border-top: 1px solid var(--line); }
+.row { display: grid; gap: 0.6rem 2rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+.row p { font-size: 0.98rem; }
+.meta { font-family: var(--mono); font-size: 0.8rem; color: var(--ink); }
+.meta .tag {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cases .row { grid-template-columns: 10rem 1fr; }
+.cases .row h3 + p { margin-top: 0.4rem; }
+.path .row { grid-template-columns: 10rem 1fr 1.5fr; }
+.path strong { display: block; color: var(--ink); font-weight: 500; }
+.path .role { color: var(--muted); font-size: 0.9rem; }
+.projects .row { grid-template-columns: 2fr 3fr; }
+.projects h3 a { text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.projects p a { color: #1d3fd0; text-underline-offset: 0.2em; }
+
+/* Formação */
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; margin-top: 2.2rem; }
+.columns ul { border-top: 1px solid var(--line); }
+.columns li { padding: 1.05rem 0; border-bottom: 1px solid var(--line); }
+.columns strong { display: block; color: var(--ink); font-weight: 500; }
+.columns span { color: var(--muted); }
+
+/* Contato */
+.contact { background: var(--white); border-top: 1px solid var(--line); padding: 5.5rem 0 5rem; }
+.contact .city { margin-top: 0.4rem; color: var(--muted); font-size: 0.95rem; }
+.mail {
+  display: inline-block;
+  margin-top: 2rem;
+  color: var(--ink);
+  font-size: clamp(1.6rem, 5.2vw, 2.9rem);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.2rem; }
+.links a {
+  display: inline-block;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid #8c8f96;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.links a:hover { border-color: var(--ink); }
+
+@media (max-width: 56rem) {
+  .cards { grid-template-columns: 1fr; }
+  .path .row { grid-template-columns: 10rem 1fr; }
+  .path .row > p:last-child { grid-column: 2; }
+  .projects .row { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+  .hero { padding: 4rem 0 5.5rem; }
+  .rollout { margin-top: 3rem; padding: 1.2rem; border-radius: 1.1rem; }
+  .section { padding-top: 3.5rem; }
+  .cases .row, .path .row { grid-template-columns: 1fr; }
+  .path .row > p:last-child { grid-column: auto; }
+  .columns { grid-template-columns: 1fr; }
+  .columns ul + ul { border-top: 0; }
+  .site-header nav ul { gap: 1.1rem; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#topo">André Lemos</a>
+    <nav aria-label="Seções">
+      <ul>
+        <li><a href="#resultados">Destaques</a></li>
+        <li><a href="#casos">Casos</a></li>
+        <li><a href="#trajetoria">Trajetória</a></li>
+        <li><a href="#projetos">Projetos</a></li>
+        <li><a href="https://andrelemos.io/blog/">Blog</a></li>
+        <li><a href="#contato">Contato</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section class="hero" id="topo">
+    <div class="wrap">
+      <p class="eyebrow">André Lemos, líder técnico de engenharia</p>
+      <h1>Faço atualizações de sistemas críticos <span>chegarem aos clientes com segurança.</span></h1>
+      <p class="lede">Trabalho com tecnologia desde 2008 e lidero times de engenharia em um grande banco desde 2021. Meu foco é entrega contínua, estabilidade e o uso de inteligência artificial na engenharia de software.</p>
+      <p class="actions">
+        <a class="pill primary" href="https://www.linkedin.com/in/andrelemos2">LinkedIn <span aria-hidden="true">→</span></a>
+        <a class="pill" href="https://github.com/andrelemos2">GitHub</a>
+        <a class="pill" href="#contato">E-mail</a>
+      </p>
+
+      <figure class="rollout" aria-labelledby="rollout-titulo">
+        <div class="rollout-head">
+          <p class="rollout-title" id="rollout-titulo">Como funciona uma entrega em etapas</p>
+          <p class="legend" aria-hidden="true"><span class="is-new">Versão nova</span><span>Versão atual</span></p>
+        </div>
+        <div class="rollout-bar" aria-hidden="true"><span></span></div>
+        <ol class="rollout-steps">
+          <li>Primeiro, só uma pequena parte dos usuários recebe a versão nova.</li>
+          <li>A versão nova fica sendo observada. Se algo sair do esperado, a anterior volta sozinha.</li>
+          <li>Deu tudo certo: todos passam a usar a versão nova.</li>
+        </ol>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="resultados">
+    <div class="wrap">
+      <h2>Destaques</h2>
+      <p class="section-note">Minhas áreas de atuação.</p>
+      <div class="cards">
+        <div class="card">
+          <h3><span class="big">Entrega</span> <span class="rest">em etapas, para errar pequeno</span></h3>
+          <p>Trabalho com entrega gradual: uma mudança chega primeiro a poucos usuários e só depois a todos. Se houver erro, ele afeta pouca gente.</p>
+        </div>
+        <div class="card">
+          <h3><span class="big">Resposta</span> <span class="rest">rápida quando algo falha</span></h3>
+          <p>Tenho experiência em coordenar equipes durante incidentes e em escrever roteiros de resposta.</p>
+        </div>
+        <div class="card">
+          <h3><span class="big">Proteção</span> <span class="rest">que desfaz o erro sozinha</span></h3>
+          <p>Trabalho com reversão automática: a atualização é acompanhada por indicadores e a versão anterior volta se algo sair do esperado.</p>
+        </div>
+      </div>
+      <div class="card wide">
+        <h3>Padrões e formação do time</h3>
+        <p>Defini a forma de trabalhar do time, dei treinamentos práticos e oriento engenheiros na carreira e em certificações.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="casos">
+    <div class="wrap">
+      <h2>Casos</h2>
+      <div class="rows cases">
+        <article class="row">
+          <p class="meta">2026 <span class="tag">Inteligência artificial</span></p>
+          <div>
+            <h3>IA para apoiar a avaliação de qualidade de sistemas</h3>
+            <p>Trabalhei no uso de assistentes de inteligência artificial para ajudar times de engenharia a avaliar a qualidade dos próprios sistemas e a planejar melhorias.</p>
+          </div>
+        </article>
+        <article class="row">
+          <p class="meta">2026 <span class="tag">Atualizações</span></p>
+          <div>
+            <h3>Entrega contínua com menos risco</h3>
+            <p>Trabalhei com testes automáticos, entrega gradual e isolamento de falhas para reduzir o risco de cada atualização.</p>
+          </div>
+        </article>
+        <article class="row">
+          <p class="meta">2024 <span class="tag">Crédito</span></p>
+          <div>
+            <h3>Entrega de uma jornada digital de crédito</h3>
+            <p>Participei da entrega de uma jornada de crédito em canal digital para empresas.</p>
+          </div>
+        </article>
+        <article class="row">
+          <p class="meta">2025 <span class="tag">Emergências</span></p>
+          <div>
+            <h3>Resposta a incidentes</h3>
+            <p>Coordeno a resposta a incidentes entre equipes e escrevo roteiros de resposta. Também trabalho com o uso de inteligência artificial para apoiar essa condução.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="trajetoria">
+    <div class="wrap">
+      <h2>Trajetória</h2>
+      <div class="rows path">
+        <div class="row">
+          <p class="meta">2021 a hoje</p>
+          <p><strong>Itaú Unibanco</strong> <span class="role">Tech Lead, Engenharia de Plataforma</span></p>
+          <p>Lidero as atualizações diárias e a estabilidade de sistemas financeiros essenciais para os clientes.</p>
+        </div>
+        <div class="row">
+          <p class="meta">2019 a 2021</p>
+          <p><strong>Cielo</strong> <span class="role">Especialista em Desenvolvimento de Software</span></p>
+          <p>Criei sistemas que automatizaram processos internos da empresa.</p>
+        </div>
+        <div class="row">
+          <p class="meta">2018 a 2019</p>
+          <p><strong>FITec e TrustHub</strong> <span class="role">Desenvolvedor Java</span></p>
+          <p>Desenvolvi sistemas e automatizei a forma como eles são publicados.</p>
+        </div>
+        <div class="row">
+          <p class="meta">2016 a 2018</p>
+          <p><strong>CVC Corp</strong> <span class="role">Desenvolvedor Java</span></p>
+          <p>Liguei as companhias aéreas ao sistema de reservas da empresa.</p>
+        </div>
+        <div class="row">
+          <p class="meta">2008 a 2016</p>
+          <p><strong>Disoft Solutions e Vipware</strong> <span class="role">Desenvolvedor Java</span></p>
+          <p>Desenvolvi sistemas de gestão e de notas fiscais para empresas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projetos">
+    <div class="wrap">
+      <h2>Projetos e palestras</h2>
+      <div class="rows projects">
+        <div class="row">
+          <h3><a href="https://github.com/andrelemos2/SpecGen">SpecGen</a></h3>
+          <p>Projeto aberto e gratuito para programar com inteligência artificial de forma organizada. Primeiro se escreve o que o sistema deve fazer. Depois a IA programa em 7 etapas, e uma pessoa aprova cada uma delas.</p>
+        </div>
+        <div class="row">
+          <h3><a href="https://estudio.andrelemos.io/">Estúdio de Software</a></h3>
+          <p>Projeto aberto e gratuito de software sob medida, com rigor de estúdio. Um elenco de 17 papéis de especialistas em produto e engenharia, feito de agentes de inteligência artificial, cada um com função e limites definidos, segue 8 rituais de trabalho. <a href="https://github.com/andrelemos2/estudio-de-software">Código no GitHub</a>.</p>
+        </div>
+        <div class="row">
+          <h3>Dados do mercado financeiro para assistentes de IA</h3>
+          <p>Ferramenta que permite a um assistente de inteligência artificial consultar dados da bolsa, de fundos imobiliários, de criptomoedas e da economia, usando fontes gratuitas.</p>
+        </div>
+        <div class="row">
+          <h3>Oficina sobre atualização de sistemas</h3>
+          <p>Aula prática que mostra, em três passos, como tornar a atualização de um sistema cada vez mais segura.</p>
+        </div>
+        <div class="row">
+          <h3>Palestra sobre programar com inteligência artificial</h3>
+          <p>Comparei três ferramentas de inteligência artificial para programação e contei o que aprendi usando cada uma.</p>
+        </div>
+        <div class="row">
+          <h3><a href="https://andrelemos.io/blog/">Blog Cartas</a></h3>
+          <p>Cartas sobre tecnologia, ideias e o dia a dia.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="formacao">
+    <div class="wrap">
+      <h2>Formação e certificações</h2>
+      <div class="columns">
+        <ul>
+          <li><strong>MBA em Cloud Engineering &amp; Architecture</strong> <span>FIAP, 2025 a 2026</span></li>
+          <li><strong>Pós-graduação em Engenharia de Software</strong> <span>PUC-SP, 2018</span></li>
+          <li><strong>Bacharelado em Sistemas de Informação</strong> <span>Universidade Anhanguera, 2010</span></li>
+        </ul>
+        <ul>
+          <li><strong>AWS Certified AI Practitioner</strong> <span>Amazon Web Services, 2026</span></li>
+          <li><strong>AWS Certified Cloud Practitioner</strong> <span>Amazon Web Services, 2021</span></li>
+          <li><strong>Microsoft Certified: Azure Fundamentals</strong> <span>Microsoft, 2024</span></li>
+          <li><strong>Oracle Cloud Infrastructure 2025 Foundations Associate</strong> <span>Oracle, 2026</span></li>
+          <li><strong>Devin University Certified</strong> <span>Cognition, 2026</span></li>
+          <li><strong>Inglês</strong> <span>Nível profissional</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="contact" id="contato">
+  <div class="wrap">
+    <h2>Contato</h2>
+    <p class="city">São José dos Campos, SP</p>
+    <p><a class="mail" href="mailto:contato@andrelemos.io">contato@andrelemos.io</a></p>
+    <ul class="links">
+      <li><a href="https://www.linkedin.com/in/andrelemos2">linkedin.com/in/andrelemos2</a></li>
+      <li><a href="https://github.com/andrelemos2">github.com/andrelemos2</a></li>
+      <li><a href="https://andrelemos.io/blog/">andrelemos.io/blog</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

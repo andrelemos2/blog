@@ -1,0 +1,12 @@
+{
+  // Home de andrelemos.io: arquivos estáticos em ./public, publicados no
+  // Worker que já serve a home. Sem "routes" de propósito: o domínio e as
+  // rotas continuam como estão no painel do Cloudflare.
+  "name": "andrelemos-portfolio",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

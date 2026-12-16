@@ -1,7 +1,9 @@
 name: Deploy Blog
 
 # Builds the static site and publishes it to Firebase Hosting.
-# Runs on every push to main and on demand (Actions tab > Deploy Blog > Run workflow).
+# Runs on every push to main that changes something outside home/ (the home page
+# has its own workflow, deploy-home.yml) and on demand
+# (Actions tab > Deploy Blog > Run workflow).
 # The manual run is how a letter saved in the admin reaches the public site
 # without touching the code: the build reads the published letters again.
 #
@@ -10,6 +12,8 @@ name: Deploy Blog
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "home/**"
   workflow_dispatch:
 
 permissions:

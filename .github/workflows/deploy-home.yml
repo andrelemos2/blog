@@ -1,0 +1,96 @@
+name: Deploy Home
+
+# Publishes the home page of andrelemos.io (the static files in home/public)
+# to the Cloudflare Worker that serves it.
+# Runs when a push to main changes home/, and on demand
+# (Actions tab > Deploy Home > Run workflow).
+#
+# One-time setup of the Cloudflare token, the only repository secret this
+# workflow needs: see DEPLOY.md, section 8.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "home/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-home
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Check and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check that the Cloudflare token is set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Missing repository secret: CLOUDFLARE_API_TOKEN"
+            echo "Nothing was published. See DEPLOY.md, section 8."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - name: Check the files
+        run: |
+          for file in \
+            home/wrangler.jsonc \
+            home/public/index.html \
+            home/public/404.html \
+            home/public/robots.txt \
+            home/public/sitemap.xml
+          do
+            if [ ! -s "$file" ]; then
+              echo "::error::Missing or empty file: $file"
+              exit 1
+            fi
+          done
+          headline=$(sed -n 's/.*<h1[^>]*>\(.*\)<\/h1>.*/\1/p' home/public/index.html | sed 's/<[^>]*>//g' | head -n 1)
+          if [ -z "$headline" ]; then
+            echo "::error::home/public/index.html has no headline on a single line. Nothing was published."
+            exit 1
+          fi
+          echo "HOME_HEADLINE=$headline" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Deploy to Cloudflare
+        working-directory: home
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # Optional. Only needed when the token can reach more than one account.
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$ACCOUNT_ID" ]; then
+            export CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID"
+          fi
+          npx --yes wrangler@4 deploy
+
+      - name: Check the live home
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            status=$(curl --silent --show-error --max-time 20 --output "$RUNNER_TEMP/home.html" \
+              --write-out '%{http_code}' "https://andrelemos.io/" || true)
+            if [ "$status" = "200" ] && sed 's/<[^>]*>//g' "$RUNNER_TEMP/home.html" | grep -qF "$HOME_HEADLINE"; then
+              echo "The live home shows the headline of this version."
+              exit 0
+            fi
+            echo "Attempt $attempt: status $status, headline not found yet."
+            sleep 10
+          done
+          if [ "$status" = "200" ]; then
+            echo "::error::The deploy finished, but https://andrelemos.io/ still does not show this version's headline."
+            exit 1
+          fi
+          echo "::warning::The deploy finished, but https://andrelemos.io/ answered $status to this runner. Open the page to confirm."
