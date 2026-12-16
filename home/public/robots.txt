@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://andrelemos.io/sitemap.xml
+Sitemap: https://andrelemos.io/blog/sitemap.xml

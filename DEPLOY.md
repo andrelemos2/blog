@@ -127,7 +127,7 @@ Publicar, editar ou apagar uma carta no admin grava no Firestore na hora. O site
 
 O Cloudflare Worker não precisa de alteração: ele repassa status e corpo do Firebase Hosting. O que precisa ir para produção é o hosting novo, incluindo o `firebase.json` sem o rewrite genérico `/blog/**`. Os rewrites de `/blog/admin/**` permanecem, para a edição de cartas continuar no cliente.
 
-O `robots.txt` da raiz (`https://andrelemos.io/robots.txt`) pertence ao site principal, fora deste repositório. Os buscadores só obedecem o robots da raiz. Depois do deploy, vale acrescentar lá a linha:
+O `robots.txt` da raiz (`https://andrelemos.io/robots.txt`) pertence à home, que fica na pasta `home/` deste repositório (seção 8). Os buscadores só obedecem o robots da raiz, e o arquivo `home/public/robots.txt` já aponta para o sitemap do blog:
 
 ```
 Sitemap: https://andrelemos.io/blog/sitemap.xml
@@ -135,7 +135,7 @@ Sitemap: https://andrelemos.io/blog/sitemap.xml
 
 ## 7. Deploy automático com GitHub Actions
 
-O arquivo `.github/workflows/deploy.yml` compila e publica o blog a cada push na `main`. Ele também roda sob demanda: aba **Actions** → **Deploy Blog** → **Run workflow**. Use a execução manual depois de publicar ou editar uma carta no admin, para ela chegar ao site público sem mexer no código.
+O arquivo `.github/workflows/deploy.yml` compila e publica o blog a cada push na `main` que mexa em algo fora da pasta `home/`. Ele também roda sob demanda: aba **Actions** → **Deploy Blog** → **Run workflow**. Use a execução manual depois de publicar ou editar uma carta no admin, para ela chegar ao site público sem mexer no código.
 
 O workflow precisa de um único secret, a chave de deploy (7a). Enquanto ela não existir, ele falha no primeiro passo e nada é publicado. O `./deploy.sh` continua funcionando na sua máquina.
 
@@ -170,6 +170,37 @@ Se o admin mudar, mude o UID no `firestore.rules`: o próximo deploy usa o novo 
 - o RSS tem pelo menos uma carta.
 
 Se alguma conferência falhar, o site no ar fica como estava.
+
+---
+
+## 8. Home (andrelemos.io)
+
+A home de `https://andrelemos.io/` fica na pasta `home/`:
+
+- `home/public/`: os arquivos servidos. `index.html` (a página, com o CSS dentro do arquivo e sem JavaScript), `404.html`, `robots.txt`, `sitemap.xml`, `favicon.svg` e `_headers`;
+- `home/wrangler.jsonc`: diz ao Cloudflare qual Worker recebe os arquivos (`andrelemos-portfolio`). Não tem `routes`: o domínio e as rotas continuam como estão no painel do Cloudflare.
+
+O arquivo `.github/workflows/deploy-home.yml` publica a home quando um push na `main` muda algo em `home/`. Ele também roda sob demanda: aba **Actions** → **Deploy Home** → **Run workflow**. Uma mudança só em `home/` não dispara o deploy do blog, e uma mudança só no blog não dispara o da home.
+
+### 8a. Token do Cloudflare (uma vez)
+
+O workflow precisa de um secret, `CLOUDFLARE_API_TOKEN`. Enquanto ele não existir, o workflow falha no primeiro passo e nada é publicado.
+
+1. No painel do Cloudflare → **My Profile** → **API Tokens** → **Create Token** → modelo **Edit Cloudflare Workers**.
+2. Limite o token à sua conta e à zona `andrelemos.io`.
+3. No GitHub, repositório `andrelemos2/blog` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, com o nome `CLOUDFLARE_API_TOKEN`.
+
+Se o token alcançar mais de uma conta, grave também o secret `CLOUDFLARE_ACCOUNT_ID` com o id da conta.
+
+### 8b. O que o deploy da home faz
+
+- confere que o token existe e que os arquivos da home estão na pasta;
+- roda `wrangler deploy`, que troca todos os arquivos servidos pelo Worker `andrelemos-portfolio` pelo conteúdo de `home/public/`. O que não estiver na pasta deixa de existir no ar;
+- abre `https://andrelemos.io/` e confere que o título principal da página é o desta versão.
+
+Com `workers_dev: false`, o endereço `*.workers.dev` do Worker fica desligado, e a home responde só pelo domínio.
+
+Para voltar à versão anterior: no painel do Cloudflare → **Workers & Pages** → `andrelemos-portfolio` → **Deployments** → **Rollback**.
 
 ---
 
